@@ -705,8 +705,13 @@
               <div class="ttd-imgs">
                 <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
                   <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
-                  <img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer"
-                   onerror="this.dataset.err='1'; this.style.outline='1px dashed #dc2626';" />
+                  ${capUrl
+  ? `<img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer"
+      onload="this.style.outline='none';"
+      onerror="this.replaceWith(Object.assign(document.createElement('div'),{textContent:'CAP GAGAL LOAD',style:'position:absolute;right:0;top:0;z-index:20;font-size:9px;color:#b91c1c;background:#fee2e2;border:1px dashed #dc2626;padding:2px 4px;'}));" />`
+  : `<span style="position:absolute;right:0;top:0;font-size:9px;color:#b91c1c;">capUrl kosong</span>`
+}
+
                 </div>
               </div>
               <div><b><u>${esc(r.pemberiTugas)}</u></b></div>
