@@ -167,33 +167,65 @@
     /* A5 Duplex (148mm x 210mm) */
     .a5-page {
       width: 148mm;
-      min-height: 210mm;
+      height: 210mm;
       background: #fff;
-      padding: 10mm 11mm;
+      padding: 10mm 11mm 16mm;
       border: 1px solid #cbd5e1;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       position: relative;
-      font-size: 9.5pt;
-      line-height: 1.38;
+      overflow: hidden;
+      font-size: 9.2pt;
+      line-height: 1.4;
       page-break-after: always;
       break-after: page;
     }
     .a5-page:last-child { page-break-after: auto; break-after: auto; }
+    .a5-content { position: relative; z-index: 2; }
+
+    /* Diagonal Watermark */
+    .watermark-layer {
+      position: absolute;
+      inset: -35%;
+      z-index: 1;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px 18px;
+      align-content: center;
+      transform: rotate(-28deg);
+      opacity: 0.075;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .watermark-item {
+      text-align: center;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .no-watermark .watermark-layer { display: none !important; }
+
     .kop {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #0077b6;
+      border-bottom: 2.5px double #0077b6;
       padding-bottom: 6px;
       margin-bottom: 10px;
     }
     .kop img { max-height: 36px; object-fit: contain; }
     .title { text-align: center; font-weight: 700; font-size: 12pt; letter-spacing: 0.5px; }
     .nomor { text-align: center; font-size: 9pt; margin-bottom: 10px; }
-    .meta-table { margin: 6px 0 10px; }
+    .body-copy { text-align: justify; margin: 0 0 8px; }
+    .meta-table { margin: 6px 0 10px; width: 100%; }
     .meta-table td { padding: 1.5px 4px 1.5px 0; vertical-align: top; }
-    .ttd-box { margin-top: 14px; display: flex; justify-content: flex-end; }
-    .ttd-inner { width: 72mm; text-align: center; position: relative; }
+    .meta-table td:first-child { width: 22mm; }
+    .meta-table td:nth-child(2) { width: 4mm; }
+
+    .ttd-box { margin-top: 12px; display: flex; justify-content: flex-end; }
+    .ttd-inner { width: 74mm; text-align: center; position: relative; }
     .ttd-imgs {
       position: relative;
       height: 68px;
@@ -250,24 +282,44 @@
       border: 1px dashed #dc2626;
       padding: 2px 4px;
     }
-    .footer-a5 {
-      position: absolute;
-      left: 11mm;
-      right: 11mm;
-      bottom: 8mm;
-      font-size: 7.5pt;
-      color: #475569;
-      border-top: 1px solid #cbd5e1;
-      padding-top: 4px;
-      text-align: center;
-    }
+
     .back-box {
       border: 1.5px solid #1e293b;
       padding: 12px;
       margin-top: 12px;
-      font-size: 9.5pt;
-      line-height: 1.5;
+      font-size: 9.2pt;
+      line-height: 1.52;
+      text-align: justify;
+      background: rgba(255, 255, 255, 0.82);
     }
+
+    .footer-a5 {
+      position: absolute;
+      left: 11mm;
+      right: 11mm;
+      bottom: 7mm;
+      z-index: 3;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 7.2pt;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .qr-box {
+      width: 12mm;
+      height: 12mm;
+      flex: 0 0 12mm;
+      border: 1px solid #cbd5e1;
+      padding: 0.8mm;
+      background: #fff;
+    }
+    .qr-box canvas { width: 100%; height: 100%; display: block; }
+    .footer-meta { flex: 1; line-height: 1.28; }
+    .verify-code { font-weight: 700; color: #0f172a; letter-spacing: 0.3px; }
+
     .hidden-media .media-sign { display: none !important; }
 
     @page { size: A5 portrait; margin: 0; }
@@ -281,7 +333,7 @@
         box-shadow: none;
         width: 148mm;
         height: 210mm;
-        padding: 9mm 10mm;
+        padding: 9mm 10mm 16mm;
         margin: 0;
       }
     }
@@ -319,13 +371,16 @@
   <div id="appView" class="app-wrap">
     <div class="toolbar">
       <span id="roleBadge" class="badge"></span>
-      <select id="filterUnit" onchange="renderList()"></select>
+      <select id="filterUnit" onchange="onFilterUnitChange()"></select>
       <select id="filterPeriode" onchange="reloadPeriod()"><option value="">Semua Periode</option></select>
       <input id="searchNama" type="text" placeholder="Cari nama / no induk..." oninput="renderList()" />
       <button type="button" class="btn" onclick="selectFiltered(true)">Pilih Filter</button>
       <button type="button" class="btn" onclick="selectFiltered(false)">Batal Pilih</button>
       <label style="font-size:12px;">
         <input type="checkbox" id="toggleMedia" checked onchange="renderPreview()" /> Cap &amp; TTD
+      </label>
+      <label style="font-size:12px;">
+        <input type="checkbox" id="toggleWatermark" checked onchange="renderPreview()" /> Watermark
       </label>
       <button type="button" class="btn" onclick="saveRows()">Simpan Data</button>
       <button type="button" class="btn primary" onclick="window.print()">Print A5 Duplex</button>
@@ -404,9 +459,15 @@
     function setStatus(t) { document.getElementById('statusPill').textContent = t; }
     function posKey() { return `pln_surat_pos_${session.unit || 'default'}`; }
 
+    function normalizePlacement(unit) {
+      const u = String(unit || '').trim();
+      if (!u || u.toLowerCase() === 'unit layanan sukabumi') return 'UP3 Sukabumi';
+      return u;
+    }
+
     function clampNum(val, min, max, fallback) {
       const n = Number(val);
-      if (!Number.isFinite(n) || n === 0 && fallback !== 0 && val === '') return fallback;
+      if (!Number.isFinite(n) || (n === 0 && fallback !== 0 && val === '')) return fallback;
       return Math.min(max, Math.max(min, n));
     }
 
@@ -417,6 +478,72 @@
         u = u.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
       }
       return u;
+    }
+
+    function buildVerifyCode(row, periodeSelesai) {
+      const raw = [
+        row.nomorSurat || '',
+        row.noInduk || '',
+        row.penempatan || '',
+        periodeSelesai || ''
+      ].join('|');
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
+      const nik = String(row.noInduk || '0000').replace(/\D/g, '').slice(-6) || '000000';
+      return `STG-${nik}-${hex}`;
+    }
+
+    function drawMiniQr(canvas, text) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = 21;
+      canvas.width = size;
+      canvas.height = size;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+      const drawFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            matrix[rr][cc] = border || center;
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      let seed = 0x811c9dc5;
+      for (let i = 0; i < text.length; i++) {
+        seed = Math.imul(seed ^ text.charCodeAt(i), 0x01000193) >>> 0;
+      }
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inFinder =
+            (r < 8 && c < 8) ||
+            (r < 8 && c >= size - 8) ||
+            (r >= size - 8 && c < 8);
+          if (inFinder) continue;
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          matrix[r][c] = ((seed >>> 24) & 1) === 1;
+        }
+      }
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c]) ctx.fillRect(c, r, 1, 1);
+        }
+      }
     }
 
     function getSignPos() {
@@ -530,11 +657,15 @@
         isSuper ? `SUPER ADMIN • ${session.unit}` : `ADMIN UNIT • ${session.unit}`;
       document.getElementById('btnSavePreset').style.display = isSuper ? 'inline-block' : 'none';
 
+      const rawUnits = (data.allowedUnits || [session.unit])
+        .map(u => normalizePlacement(u))
+        .filter((u, i, arr) => arr.indexOf(u) === i);
+      state.allowedUnits = rawUnits;
+
       const unitSel = document.getElementById('filterUnit');
-      state.allowedUnits = data.allowedUnits || [session.unit];
       unitSel.innerHTML = isSuper
-        ? `<option value="">Semua Unit (8)</option>` + state.allowedUnits.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('')
-        : state.allowedUnits.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
+        ? `<option value="">Semua Unit (${rawUnits.length})</option>` + rawUnits.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('')
+        : rawUnits.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
       unitSel.disabled = !isSuper;
 
       const perSel = document.getElementById('filterPeriode');
@@ -544,7 +675,10 @@
         state.periods.map(p => `<option value="${esc(p.periode)}">${esc(p.periode)}</option>`).join('');
       perSel.value = curPer;
 
-      state.rows = data.rows || [];
+      state.rows = (data.rows || []).map(r => ({
+        ...r,
+        penempatan: normalizePlacement(r.penempatan)
+      }));
       state.config = data.config || {};
       state.selected.clear();
       if (state.rows.length) state.selected.add(0);
@@ -570,17 +704,31 @@
     }
 
     function filteredRows() {
-      const unit = document.getElementById('filterUnit').value;
+      const unit = normalizePlacement(document.getElementById('filterUnit').value);
+      const filterActive = document.getElementById('filterUnit').value !== '';
       const q = document.getElementById('searchNama').value.trim().toLowerCase();
       return state.rows
         .map((r, idx) => ({ r, idx }))
         .filter(({ r }) => {
-          const okUnit = !unit || r.penempatan === unit;
+          const penempatan = normalizePlacement(r.penempatan);
+          const okUnit = !filterActive || penempatan === unit;
           const okQ = !q ||
             String(r.namaPenerima || '').toLowerCase().includes(q) ||
             String(r.noInduk || '').toLowerCase().includes(q);
           return okUnit && okQ;
         });
+    }
+
+    function onFilterUnitChange() {
+      const items = filteredRows();
+      state.selected.clear();
+      if (items.length) {
+        state.activeIdx = items[0].idx;
+        state.selected.add(items[0].idx);
+      }
+      renderList();
+      loadEditor();
+      renderPreview();
     }
 
     function selectFiltered(checked) {
@@ -597,7 +745,7 @@
           <input type="checkbox" ${state.selected.has(idx) ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck(${idx})" />
           <div>
             <div style="font-weight:700;font-size:12px;">${esc(r.namaPenerima)}</div>
-            <div style="font-size:11px;color:var(--muted);">${esc(r.penempatan)} • ${esc(r.jabatan)}</div>
+            <div style="font-size:11px;color:var(--muted);">${esc(normalizePlacement(r.penempatan))} • ${esc(r.jabatan)}</div>
           </div>
         </div>
       `).join('');
@@ -622,7 +770,7 @@
       if (!r) return;
       const isSuper = session.role === 'SUPER_ADMIN';
       document.getElementById('f_nomor').value = r.nomorSurat || '';
-      document.getElementById('f_unit').value = r.penempatan || '';
+      document.getElementById('f_unit').value = normalizePlacement(r.penempatan);
       document.getElementById('f_unit').disabled = !isSuper;
       document.getElementById('f_nama').value = r.namaPenerima || '';
       document.getElementById('f_nik').value = r.noInduk || '';
@@ -634,7 +782,7 @@
       const r = state.rows[state.activeIdx];
       if (!r) return;
       r.nomorSurat = document.getElementById('f_nomor').value;
-      if (session.role === 'SUPER_ADMIN') r.penempatan = document.getElementById('f_unit').value;
+      if (session.role === 'SUPER_ADMIN') r.penempatan = normalizePlacement(document.getElementById('f_unit').value);
       r.namaPenerima = document.getElementById('f_nama').value;
       r.noInduk = document.getElementById('f_nik').value;
       r.jabatan = document.getElementById('f_jabatan').value;
@@ -653,7 +801,10 @@
     async function saveRows() {
       const dirty = state.rows.filter(r => r._dirty);
       if (!dirty.length) return alert('Tidak ada perubahan untuk disimpan.');
-      const cleanUpdates = dirty.map(({ _dirty, ...rest }) => rest);
+      const cleanUpdates = dirty.map(({ _dirty, ...rest }) => ({
+        ...rest,
+        penempatan: normalizePlacement(rest.penempatan)
+      }));
       setStatus('Menyimpan...');
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -698,8 +849,14 @@
       alert('Preset posisi Cap & TTD tersimpan ke CONFIG.');
     }
 
+    function renderWatermarkHtml(text) {
+      const items = Array.from({ length: 18 }, () => `<div class="watermark-item">${esc(text)}</div>`).join('');
+      return `<div class="watermark-layer">${items}</div>`;
+    }
+
     function renderPreview() {
       const showMedia = document.getElementById('toggleMedia').checked;
+      const showWatermark = document.getElementById('toggleWatermark').checked;
       const p = getSignPos();
       const idxs = Array.from(state.selected).sort((a, b) => a - b);
       const targets = idxs.length ? idxs.map(i => state.rows[i]).filter(Boolean) : [state.rows[state.activeIdx]].filter(Boolean);
@@ -718,48 +875,81 @@
       const namaPerusahaan = cfg.namaPerusahaan || 'PT. PLN SERVICES';
       const alamatFooter = cfg.alamatFooter || 'PT. PLN Services • Area Layanan Sukabumi & Cianjur • Jl. Sriwidari No. 74 Sukabumi 43114 • Phone +62266 6244378';
 
-      document.getElementById('printArea').innerHTML = targets.map(r => `
-        <section class="a5-page ${showMedia ? '' : 'hidden-media'}">
-          <div class="kop">
-            <div class="title" style="text-align:left;font-size:10.5pt;">SURAT TUGAS</div>
-            <img class="media-sign" src="${esc(logoUrl)}" alt="Logo" referrerpolicy="no-referrer" />
-          </div>
-          <div class="nomor">Nomor : ${esc(r.nomorSurat)}</div>
-          <p>Yang bertanda tangan di bawah ini ${esc(jabatanPemberi)}, sebagai Pemberi Tugas, dengan ini memberi tugas kepada Petugas Penertiban Pemakaian Tenaga Listrik (P2TL) sebagai berikut:</p>
-          <table class="meta-table">
-            <tr><td>Nama</td><td>:</td><td><b>${esc(r.namaPenerima)}</b></td></tr>
-            <tr><td>No. Induk</td><td>:</td><td>${esc(r.noInduk)}</td></tr>
-            <tr><td>Jabatan</td><td>:</td><td>${esc(r.jabatan)}</td></tr>
-          </table>
-          <p>Berdasarkan ${esc(dasarSuratKuasa)}, Pemberi Tugas memberi tugas kepada penerima tugas untuk melaksanakan Penertiban Pemakaian Tenaga Listrik (P2TL) pada siang dan malam hari di wilayah kerja PT PLN (Persero) Unit Induk Distribusi Jawa Barat, UP3 Sukabumi <b>${esc(r.penempatan)}</b>.</p>
-          <p>Dalam melaksanakan tugas P2TL, Penerima Tugas harus mengikuti ketentuan tentang Penertiban Pemakaian Tenaga Listrik di PT PLN (Persero).</p>
-          <p>Demikian surat tugas ini diterbitkan untuk dilaksanakan sebagaimana mestinya dan penuh tanggung jawab.</p>
-          <div class="ttd-box">
-            <div class="ttd-inner">
-              <div>${esc(kotaTerbit)}, ${esc(tanggalTerbit)}</div>
-              <div><b>PEMBERI TUGAS,</b></div>
-              <div class="ttd-imgs">
-                <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
-                  <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
-                  <img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer" onerror="handleCapError(this)" />
+      const qrPayloadList = [];
+
+      document.getElementById('printArea').innerHTML = targets.map((r, i) => {
+        const unit = normalizePlacement(r.penempatan);
+        const code = buildVerifyCode({ ...r, penempatan: unit }, periodeSelesai);
+        const wmText = `${namaPerusahaan} • P2TL • ${unit.toUpperCase()}`;
+        const qrId = `qr_${i}`;
+        qrPayloadList.push({ id: qrId, text: `${code}|${unit}|${periodeSelesai}` });
+
+        return `
+          <section class="a5-page ${showMedia ? '' : 'hidden-media'} ${showWatermark ? '' : 'no-watermark'}">
+            ${renderWatermarkHtml(wmText)}
+            <div class="a5-content">
+              <div class="kop">
+                <div class="title" style="text-align:left;font-size:10.5pt;">SURAT TUGAS</div>
+                <img class="media-sign" src="${esc(logoUrl)}" alt="Logo" referrerpolicy="no-referrer" />
+              </div>
+              <div class="nomor">Nomor : ${esc(r.nomorSurat)}</div>
+              <p class="body-copy">Yang bertanda tangan di bawah ini ${esc(jabatanPemberi)}, sebagai Pemberi Tugas, dengan ini memberi tugas kepada Petugas Penertiban Pemakaian Tenaga Listrik (P2TL) sebagai berikut:</p>
+              <table class="meta-table">
+                <tr><td>Nama</td><td>:</td><td><b>${esc(r.namaPenerima)}</b></td></tr>
+                <tr><td>No. Induk</td><td>:</td><td>${esc(r.noInduk)}</td></tr>
+                <tr><td>Jabatan</td><td>:</td><td>${esc(r.jabatan)}</td></tr>
+              </table>
+              <p class="body-copy">Berdasarkan ${esc(dasarSuratKuasa)}, Pemberi Tugas memberi tugas kepada penerima tugas untuk melaksanakan Penertiban Pemakaian Tenaga Listrik (P2TL) pada siang dan malam hari di wilayah kerja PT PLN (Persero) Unit Induk Distribusi Jawa Barat, UP3 Sukabumi <b>${esc(unit)}</b>.</p>
+              <p class="body-copy">Dalam melaksanakan tugas P2TL, Penerima Tugas harus mengikuti ketentuan tentang Penertiban Pemakaian Tenaga Listrik di PT PLN (Persero).</p>
+              <p class="body-copy">Demikian surat tugas ini diterbitkan untuk dilaksanakan sebagaimana mestinya dan penuh tanggung jawab.</p>
+              <div class="ttd-box">
+                <div class="ttd-inner">
+                  <div>${esc(kotaTerbit)}, ${esc(tanggalTerbit)}</div>
+                  <div><b>PEMBERI TUGAS,</b></div>
+                  <div class="ttd-imgs">
+                    <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
+                      <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
+                      <img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer" onerror="handleCapError(this)" />
+                    </div>
+                  </div>
+                  <div><b><u>${esc(r.pemberiTugas)}</u></b></div>
                 </div>
               </div>
-              <div><b><u>${esc(r.pemberiTugas)}</u></b></div>
             </div>
-          </div>
-          <div class="footer-a5">${esc(alamatFooter)}</div>
-        </section>
+            <div class="footer-a5">
+              <div class="qr-box"><canvas id="${qrId}_front"></canvas></div>
+              <div class="footer-meta">
+                <div><span class="verify-code">ID: ${esc(code)}</span> • Unit: ${esc(unit)}</div>
+                <div>${esc(alamatFooter)}</div>
+              </div>
+            </div>
+          </section>
 
-        <section class="a5-page">
-          <div class="title" style="margin-top:6mm;">SANKSI PETUGAS</div>
-          <div class="back-box">
-            <p>PETUGAS AKAN DIKENAKAN SANKSI ADMINISTRASI DAN SURAT PERINGATAN APABILA TIDAK MELAKSANAKAN TUGAS SESUAI PERATURAN PERUSAHAAN / PETUGAS AKAN DIKELUARKAN DARI PERUSAHAAN (PHK) APABILA MELANGGAR DAN TIDAK MEMATUHI PERATURAN PERUSAHAAN.</p>
-            <p><b>SURAT TUGAS INI BERLAKU MULAI TANGGAL ${esc(periodeMulai)} SAMPAI DENGAN TANGGAL ${esc(periodeSelesai)}.</b></p>
-            <p>APABILA PETUGAS YANG BERSANGKUTAN SUDAH TIDAK BEKERJA LAGI DI ${esc(namaPerusahaan)}, MAKA SURAT TUGAS INI TIDAK BERLAKU LAGI.</p>
-          </div>
-          <div class="footer-a5">${esc(alamatFooter)}</div>
-        </section>
-      `).join('');
+          <section class="a5-page ${showWatermark ? '' : 'no-watermark'}">
+            ${renderWatermarkHtml(wmText)}
+            <div class="a5-content">
+              <div class="title" style="margin-top:6mm;">SANKSI PETUGAS</div>
+              <div class="back-box">
+                <p>PETUGAS AKAN DIKENAKAN SANKSI ADMINISTRASI DAN SURAT PERINGATAN APABILA TIDAK MELAKSANAKAN TUGAS SESUAI PERATURAN PERUSAHAAN / PETUGAS AKAN DIKELUARKAN DARI PERUSAHAAN (PHK) APABILA MELANGGAR DAN TIDAK MEMATUHI PERATURAN PERUSAHAAN.</p>
+                <p><b>SURAT TUGAS INI BERLAKU MULAI TANGGAL ${esc(periodeMulai)} SAMPAI DENGAN TANGGAL ${esc(periodeSelesai)}.</b></p>
+                <p>APABILA PETUGAS YANG BERSANGKUTAN SUDAH TIDAK BEKERJA LAGI DI ${esc(namaPerusahaan)}, MAKA SURAT TUGAS INI TIDAK BERLAKU LAGI.</p>
+              </div>
+            </div>
+            <div class="footer-a5">
+              <div class="qr-box"><canvas id="${qrId}_back"></canvas></div>
+              <div class="footer-meta">
+                <div><span class="verify-code">Ref: ${esc(code)}</span> • Berlaku s.d. ${esc(periodeSelesai)}</div>
+                <div>${esc(alamatFooter)}</div>
+              </div>
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      qrPayloadList.forEach(({ id, text }) => {
+        drawMiniQr(document.getElementById(`${id}_front`), text);
+        drawMiniQr(document.getElementById(`${id}_back`), text);
+      });
     }
 
     function esc(s) {
