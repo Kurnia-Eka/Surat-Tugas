@@ -196,20 +196,22 @@
     .ttd-inner { width: 72mm; text-align: center; position: relative; }
     .ttd-imgs {
       position: relative;
-      height: 66px;
+      height: 68px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 2px 0;
+      overflow: visible;
     }
-   
     .sign-stack {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       height: 68px;
+      min-height: 68px;
       width: 160px;
+      min-width: 160px;
       overflow: visible;
     }
     .sign-stack .ttd-img {
@@ -224,16 +226,29 @@
     }
     .sign-stack .cap-img {
       position: absolute;
-      z-index: 10;
+      z-index: 20;
       left: 50%;
       top: 50%;
       height: var(--cap-size, 62px);
+      min-height: 48px;
       max-height: 90px;
       width: auto;
-      opacity: 1;
+      min-width: 48px;
+      opacity: 0.85;
       mix-blend-mode: multiply;
       pointer-events: none;
       transform: translate(calc(-50% + var(--cap-x, -22px)), calc(-50% + var(--cap-y, 0px)));
+    }
+    .cap-err-badge {
+      position: absolute;
+      right: 0;
+      top: 0;
+      z-index: 25;
+      font-size: 9px;
+      color: #b91c1c;
+      background: #fee2e2;
+      border: 1px dashed #dc2626;
+      padding: 2px 4px;
     }
     .footer-a5 {
       position: absolute;
@@ -341,16 +356,16 @@
             <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Posisi Cap &amp; TTD (Manual)</div>
             <div class="sign-grid">
               <div>
-                <label>Cap X: <span id="v_capX">0</span>px</label>
-                <input id="s_capX" type="range" min="-80" max="120" value="0" oninput="syncSignPos()" />
+                <label>Cap X: <span id="v_capX">-22</span>px</label>
+                <input id="s_capX" type="range" min="-80" max="120" value="-22" oninput="syncSignPos()" />
               </div>
               <div>
                 <label>Cap Y: <span id="v_capY">0</span>px</label>
                 <input id="s_capY" type="range" min="-40" max="40" value="0" oninput="syncSignPos()" />
               </div>
               <div>
-                <label>TTD X: <span id="v_ttdX">-28</span>px</label>
-                <input id="s_ttdX" type="range" min="-120" max="80" value="-28" oninput="syncSignPos()" />
+                <label>TTD X: <span id="v_ttdX">18</span>px</label>
+                <input id="s_ttdX" type="range" min="-120" max="80" value="18" oninput="syncSignPos()" />
               </div>
               <div>
                 <label>TTD Y: <span id="v_ttdY">0</span>px</label>
@@ -374,7 +389,6 @@
   </div>
 
   <script>
-    // Ganti dengan URL /exec hasil deploy Code.gs terbaru
     const API_URL = 'https://script.google.com/macros/s/AKfycbwaEEeeTsxwzdGjtWXDhWWxwMMRPBh6HexSdg2FY8tgASpuFgsWIBt8H7_qjY5SYyKu/exec';
 
     const DEFAULT_LOGO_URL = 'https://raw.githubusercontent.com/Kurnia-Eka/Surat-Tugas/main/LOGO%20ES.png';
@@ -390,6 +404,12 @@
     function setStatus(t) { document.getElementById('statusPill').textContent = t; }
     function posKey() { return `pln_surat_pos_${session.unit || 'default'}`; }
 
+    function clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n === 0 && fallback !== 0 && val === '') return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
     function normalizeImgUrl(url) {
       let u = String(url || '').trim();
       if (!u) return '';
@@ -403,12 +423,13 @@
       try {
         const local = JSON.parse(localStorage.getItem(posKey()) || '{}');
         const cfg = state.config || {};
+        const rawSize = local.capSize ?? cfg.capSize ?? DEFAULT_SIGN_POS.capSize;
         return {
-          capX: Number(local.capX ?? cfg.capX ?? DEFAULT_SIGN_POS.capX),
-          capY: Number(local.capY ?? cfg.capY ?? DEFAULT_SIGN_POS.capY),
-          capSize: Number(local.capSize ?? cfg.capSize ?? DEFAULT_SIGN_POS.capSize),
-          ttdX: Number(local.ttdX ?? cfg.ttdX ?? DEFAULT_SIGN_POS.ttdX),
-          ttdY: Number(local.ttdY ?? cfg.ttdY ?? DEFAULT_SIGN_POS.ttdY)
+          capX: clampNum(local.capX ?? cfg.capX, -80, 120, DEFAULT_SIGN_POS.capX),
+          capY: clampNum(local.capY ?? cfg.capY, -40, 40, DEFAULT_SIGN_POS.capY),
+          capSize: clampNum(rawSize || DEFAULT_SIGN_POS.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
+          ttdX: clampNum(local.ttdX ?? cfg.ttdX, -120, 80, DEFAULT_SIGN_POS.ttdX),
+          ttdY: clampNum(local.ttdY ?? cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY)
         };
       } catch (_) {
         return { ...DEFAULT_SIGN_POS };
@@ -433,11 +454,11 @@
 
     function syncSignPos() {
       const p = {
-        capX: Number(document.getElementById('s_capX').value || 0),
-        capY: Number(document.getElementById('s_capY').value || 0),
-        capSize: Number(document.getElementById('s_capSize').value || 62),
-        ttdX: Number(document.getElementById('s_ttdX').value || 0),
-        ttdY: Number(document.getElementById('s_ttdY').value || 0)
+        capX: clampNum(document.getElementById('s_capX').value, -80, 120, DEFAULT_SIGN_POS.capX),
+        capY: clampNum(document.getElementById('s_capY').value, -40, 40, DEFAULT_SIGN_POS.capY),
+        capSize: clampNum(document.getElementById('s_capSize').value, 35, 110, DEFAULT_SIGN_POS.capSize),
+        ttdX: clampNum(document.getElementById('s_ttdX').value, -120, 80, DEFAULT_SIGN_POS.ttdX),
+        ttdY: clampNum(document.getElementById('s_ttdY').value, -40, 40, DEFAULT_SIGN_POS.ttdY)
       };
       localStorage.setItem(posKey(), JSON.stringify(p));
       updateSignLabels(p);
@@ -448,14 +469,24 @@
       localStorage.removeItem(posKey());
       const cfg = state.config || {};
       const p = {
-        capX: Number(cfg.capX ?? DEFAULT_SIGN_POS.capX),
-        capY: Number(cfg.capY ?? DEFAULT_SIGN_POS.capY),
-        capSize: Number(cfg.capSize ?? DEFAULT_SIGN_POS.capSize),
-        ttdX: Number(cfg.ttdX ?? DEFAULT_SIGN_POS.ttdX),
-        ttdY: Number(cfg.ttdY ?? DEFAULT_SIGN_POS.ttdY)
+        capX: clampNum(cfg.capX, -80, 120, DEFAULT_SIGN_POS.capX),
+        capY: clampNum(cfg.capY, -40, 40, DEFAULT_SIGN_POS.capY),
+        capSize: clampNum(cfg.capSize || DEFAULT_SIGN_POS.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
+        ttdX: clampNum(cfg.ttdX, -120, 80, DEFAULT_SIGN_POS.ttdX),
+        ttdY: clampNum(cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY)
       };
       applySignControls(p);
       renderPreview();
+    }
+
+    function handleCapError(img) {
+      if (!img || img.dataset.errHandled === '1') return;
+      img.dataset.errHandled = '1';
+      img.style.display = 'none';
+      const badge = document.createElement('div');
+      badge.className = 'media-sign cap-err-badge';
+      badge.textContent = 'CAP GAGAL LOAD';
+      img.insertAdjacentElement('afterend', badge);
     }
 
     async function doLogin() {
@@ -622,6 +653,7 @@
     async function saveRows() {
       const dirty = state.rows.filter(r => r._dirty);
       if (!dirty.length) return alert('Tidak ada perubahan untuk disimpan.');
+      const cleanUpdates = dirty.map(({ _dirty, ...rest }) => rest);
       setStatus('Menyimpan...');
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -630,12 +662,12 @@
           action: 'saveRows',
           unit: session.unit,
           pin: session.pin,
-          payload: { updates: dirty, newRows: [] }
+          payload: { updates: cleanUpdates, newRows: [] }
         })
       });
       const result = await res.json();
       if (!result.ok) return alert('Gagal simpan: ' + result.message);
-      dirty.forEach(r => r._dirty = false);
+      dirty.forEach(r => delete r._dirty);
       setStatus('Tersimpan');
       alert(`Berhasil menyimpan ${result.updated} baris.`);
     }
@@ -709,13 +741,7 @@
               <div class="ttd-imgs">
                 <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
                   <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
-                  ${capUrl
-  ? `<img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer"
-      onload="this.style.outline='none';"
-      onerror="this.replaceWith(Object.assign(document.createElement('div'),{textContent:'CAP GAGAL LOAD',style:'position:absolute;right:0;top:0;z-index:20;font-size:9px;color:#b91c1c;background:#fee2e2;border:1px dashed #dc2626;padding:2px 4px;'}));" />`
-  : `<span style="position:absolute;right:0;top:0;font-size:9px;color:#b91c1c;">capUrl kosong</span>`
-}
-
+                  <img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer" onerror="handleCapError(this)" />
                 </div>
               </div>
               <div><b><u>${esc(r.pemberiTugas)}</u></b></div>
