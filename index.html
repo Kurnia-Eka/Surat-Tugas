@@ -202,36 +202,39 @@
       justify-content: center;
       margin: 2px 0;
     }
-    <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
-  <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
-  <img class="media-sign cap-img"
-    src="${esc(capUrl)}"
-    alt="Cap"
-    referrerpolicy="no-referrer"
-    onload="this.dataset.loaded='1';"
-    onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div class=&quot;media-sign&quot; style=&quot;position:absolute;right:0;top:0;z-index:20;font-size:9px;color:#b91c1c;background:#fee2e2;border:1px dashed #dc2626;padding:2px 4px;&quot;>CAP GAGAL LOAD</div>');" />
-</div>
-
-.sign-stack .ttd-img {
-  position: relative;
-  z-index: 1;
-  height: 56px;
-  width: auto;
-  max-width: 120px;
-  object-fit: contain;
-  transform: translate(var(--ttd-x, -28px), var(--ttd-y, 0px));
-}
-.sign-stack .cap-img {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  top: 50%;
-  height: var(--cap-size, 62px);
-  width: auto;
-  opacity: 0.82;
-  pointer-events: none;
-  transform: translate(calc(-50% + var(--cap-x, -22px)), calc(-50% + var(--cap-y, 0px)));
-}
+   
+    .sign-stack {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 68px;
+      width: 160px;
+      overflow: visible;
+    }
+    .sign-stack .ttd-img {
+      position: relative;
+      z-index: 1;
+      height: 56px;
+      max-height: 56px;
+      width: auto;
+      max-width: 115px;
+      object-fit: contain;
+      transform: translate(var(--ttd-x, 18px), var(--ttd-y, 0px));
+    }
+    .sign-stack .cap-img {
+      position: absolute;
+      z-index: 10;
+      left: 50%;
+      top: 50%;
+      height: var(--cap-size, 62px);
+      max-height: 90px;
+      width: auto;
+      opacity: 1;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      transform: translate(calc(-50% + var(--cap-x, -22px)), calc(-50% + var(--cap-y, 0px)));
+    }
     .footer-a5 {
       position: absolute;
       left: 11mm;
