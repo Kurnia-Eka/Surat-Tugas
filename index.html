@@ -465,6 +465,14 @@
       return u;
     }
 
+    function formatWilayahKerja(unit) {
+      const u = normalizePlacement(unit).replace(/^up3\s+sukabumi\s+/i, '').trim();
+      if (!u || /^up3\s+sukabumi$/i.test(u)) {
+        return 'wilayah kerja PT PLN (Persero) Unit Induk Distribusi Jawa Barat, <b>UP3 Sukabumi</b>';
+      }
+      return `wilayah kerja PT PLN (Persero) Unit Induk Distribusi Jawa Barat, UP3 Sukabumi <b>${esc(u)}</b>`;
+    }
+
     function clampNum(val, min, max, fallback) {
       const n = Number(val);
       if (!Number.isFinite(n) || (n === 0 && fallback !== 0 && val === '')) return fallback;
@@ -899,7 +907,7 @@
                 <tr><td>No. Induk</td><td>:</td><td>${esc(r.noInduk)}</td></tr>
                 <tr><td>Jabatan</td><td>:</td><td>${esc(r.jabatan)}</td></tr>
               </table>
-              <p class="body-copy">Berdasarkan ${esc(dasarSuratKuasa)}, Pemberi Tugas memberi tugas kepada penerima tugas untuk melaksanakan Penertiban Pemakaian Tenaga Listrik (P2TL) pada siang dan malam hari di wilayah kerja PT PLN (Persero) Unit Induk Distribusi Jawa Barat, UP3 Sukabumi <b>${esc(unit)}</b>.</p>
+              <p class="body-copy">Berdasarkan ${esc(dasarSuratKuasa)}, Pemberi Tugas memberi tugas kepada penerima tugas untuk melaksanakan Penertiban Pemakaian Tenaga Listrik (P2TL) pada siang dan malam hari di ${formatWilayahKerja(unit)}.</p>
               <p class="body-copy">Dalam melaksanakan tugas P2TL, Penerima Tugas harus mengikuti ketentuan tentang Penertiban Pemakaian Tenaga Listrik di PT PLN (Persero).</p>
               <p class="body-copy">Demikian surat tugas ini diterbitkan untuk dilaksanakan sebagaimana mestinya dan penuh tanggung jawab.</p>
               <div class="ttd-box">
