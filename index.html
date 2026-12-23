@@ -202,15 +202,16 @@
       justify-content: center;
       margin: 2px 0;
     }
-    .sign-stack {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 68px;
-  width: 160px;
-  overflow: visible;
-}
+    <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
+  <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
+  <img class="media-sign cap-img"
+    src="${esc(capUrl)}"
+    alt="Cap"
+    referrerpolicy="no-referrer"
+    onload="this.dataset.loaded='1';"
+    onerror="this.style.display='none'; this.insertAdjacentHTML('afterend','<div class=&quot;media-sign&quot; style=&quot;position:absolute;right:0;top:0;z-index:20;font-size:9px;color:#b91c1c;background:#fee2e2;border:1px dashed #dc2626;padding:2px 4px;&quot;>CAP GAGAL LOAD</div>');" />
+</div>
+
 .sign-stack .ttd-img {
   position: relative;
   z-index: 1;
