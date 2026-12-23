@@ -203,38 +203,34 @@
       margin: 2px 0;
     }
     .sign-stack {
-      position: relative;
-      display: inline-block;
-      height: 64px;
-      width: 150px;
-      --cap-x: 0px;
-      --cap-y: 0px;
-      --cap-size: 62px;
-      --ttd-x: -28px;
-      --ttd-y: 0px;
-    }
-    .sign-stack .ttd-img {
-      position: relative;
-      z-index: 1;
-      height: 56px;
-      width: auto;
-      max-width: 115px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-      transform: translate(var(--ttd-x), var(--ttd-y));
-    }
-    .sign-stack .cap-img {
-      position: absolute;
-      z-index: 2;
-      left: 14px;
-      top: 50%;
-      height: var(--cap-size);
-      width: auto;
-      opacity: 0.8;
-      pointer-events: none;
-      transform: translate(var(--cap-x), calc(-50% + var(--cap-y)));
-    }
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 68px;
+  width: 160px;
+  overflow: visible;
+}
+.sign-stack .ttd-img {
+  position: relative;
+  z-index: 1;
+  height: 56px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+  transform: translate(var(--ttd-x, -28px), var(--ttd-y, 0px));
+}
+.sign-stack .cap-img {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  height: var(--cap-size, 62px);
+  width: auto;
+  opacity: 0.82;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--cap-x, -22px)), calc(-50% + var(--cap-y, 0px)));
+}
     .footer-a5 {
       position: absolute;
       left: 11mm;
@@ -382,7 +378,7 @@
     const DEFAULT_TTD_URL  = 'https://raw.githubusercontent.com/Kurnia-Eka/Surat-Tugas/main/TTD%20Irwan%20Munandar.png';
 
     const SESSION_KEY = 'pln_surat_session_v1';
-    const DEFAULT_SIGN_POS = { capX: 0, capY: 0, capSize: 62, ttdX: -28, ttdY: 0 };
+    const DEFAULT_SIGN_POS = { capX: -22, capY: 0, capSize: 62, ttdX: 18, ttdY: 0 };
 
     let session = { unit: '', pin: '', role: '' };
     let state = { rows: [], periods: [], allowedUnits: [], config: {}, selected: new Set(), activeIdx: 0 };
@@ -709,7 +705,8 @@
               <div class="ttd-imgs">
                 <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
                   <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
-                  <img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer" />
+                  <img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer"
+                   onerror="this.dataset.err='1'; this.style.outline='1px dashed #dc2626';" />
                 </div>
               </div>
               <div><b><u>${esc(r.pemberiTugas)}</u></b></div>
