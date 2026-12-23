@@ -407,6 +407,14 @@
             <div><label>Berlaku s.d.</label><input id="f_akhir" oninput="syncConfigPreview()" /></div>
           </div>
 
+          <div id="adminConfigBox" style="display:none;border-top:1px dashed var(--line);padding-top:10px;margin-top:8px;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Dasar Surat Kuasa (Tahunan • Super Admin)</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="f_dasarKuasa" type="text" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:5px;font-size:12px;" oninput="syncDasarKuasa()" />
+              <button type="button" class="btn" onclick="saveDasarKuasa()">Simpan ke CONFIG</button>
+            </div>
+          </div>
+
           <div class="sign-controls">
             <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Posisi Cap &amp; TTD (Manual)</div>
             <div class="sign-grid">
@@ -449,6 +457,7 @@
     const DEFAULT_LOGO_URL = 'https://raw.githubusercontent.com/Kurnia-Eka/Surat-Tugas/main/LOGO%20ES.png';
     const DEFAULT_CAP_URL  = 'https://raw.githubusercontent.com/Kurnia-Eka/Surat-Tugas/main/CAP%20ES.png';
     const DEFAULT_TTD_URL  = 'https://raw.githubusercontent.com/Kurnia-Eka/Surat-Tugas/main/TTD%20Irwan%20Munandar.png';
+    const DEFAULT_DASAR_KUASA = 'Surat Kuasa PT. PLN (Persero) UP3 Sukabumi Nomor 0001.Sku/DAN.01.02/F02130000/2026 Tanggal 02 Januari 2026';
 
     const SESSION_KEY = 'pln_surat_session_v1';
     const DEFAULT_SIGN_POS = { capX: -22, capY: 0, capSize: 62, ttdX: 18, ttdY: 0 };
@@ -665,6 +674,9 @@
         isSuper ? `SUPER ADMIN • ${session.unit}` : `ADMIN UNIT • ${session.unit}`;
       document.getElementById('btnSavePreset').style.display = isSuper ? 'inline-block' : 'none';
 
+      const adminBox = document.getElementById('adminConfigBox');
+      adminBox.style.display = isSuper ? 'block' : 'none';
+
       const rawUnits = (data.allowedUnits || [session.unit])
         .map(u => normalizePlacement(u))
         .filter((u, i, arr) => arr.indexOf(u) === i);
@@ -694,6 +706,7 @@
 
       document.getElementById('f_tgl').value = state.config.tanggalTerbit || '01 Desember 2026';
       document.getElementById('f_akhir').value = state.config.periodeSelesai || '31 DESEMBER 2026';
+      document.getElementById('f_dasarKuasa').value = state.config.dasarSuratKuasa || DEFAULT_DASAR_KUASA;
 
       applySignControls(getSignPos());
       renderList();
@@ -806,6 +819,33 @@
       renderPreview();
     }
 
+    function syncDasarKuasa() {
+      state.config = state.config || {};
+      state.config.dasarSuratKuasa = document.getElementById('f_dasarKuasa').value;
+      renderPreview();
+    }
+
+    async function saveDasarKuasa() {
+      const val = document.getElementById('f_dasarKuasa').value.trim();
+      if (!val) return alert('Dasar Surat Kuasa tidak boleh kosong.');
+      setStatus('Menyimpan surat kuasa...');
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveConfig',
+          unit: session.unit,
+          pin: session.pin,
+          payload: { dasarSuratKuasa: val }
+        })
+      });
+      const result = await res.json();
+      if (!result.ok) return alert(result.message || 'Gagal simpan dasar surat kuasa.');
+      state.config.dasarSuratKuasa = val;
+      setStatus('CONFIG tersimpan');
+      alert('Dasar Surat Kuasa tersimpan ke CONFIG.');
+    }
+
     async function saveRows() {
       const dirty = state.rows.filter(r => r._dirty);
       if (!dirty.length) return alert('Tidak ada perubahan untuk disimpan.');
@@ -875,7 +915,7 @@
       const ttdUrl  = normalizeImgUrl(cfg.ttdUrl)  || DEFAULT_TTD_URL;
 
       const jabatanPemberi = cfg.jabatanPemberi || 'Manager PT. PLN Services Unit Layanan Sukabumi & Cianjur';
-      const dasarSuratKuasa = cfg.dasarSuratKuasa || 'Surat Kuasa PT. PLN (Persero) UP3 Sukabumi Nomor 0001.Sku/DAN.01.02/F02130000/2026 Tanggal 02 Januari 2026';
+      const dasarSuratKuasa = cfg.dasarSuratKuasa || DEFAULT_DASAR_KUASA;
       const kotaTerbit = cfg.kotaTerbit || 'Sukabumi';
       const tanggalTerbit = state.config.tanggalTerbit || '01 Desember 2026';
       const periodeMulai = cfg.periodeMulai || '01 DESEMBER 2026';
