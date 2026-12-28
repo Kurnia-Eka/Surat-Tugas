@@ -268,10 +268,11 @@
     .sign-stack .ttd-img {
       position: relative;
       z-index: 1;
-      height: 56px;
-      max-height: 56px;
+      height: var(--ttd-size, 56px);
+      min-height: 36px;
+      max-height: 95px;
       width: auto;
-      max-width: 115px;
+      max-width: 140px;
       object-fit: contain;
       transform: translate(var(--ttd-x, 18px), var(--ttd-y, 0px));
     }
@@ -459,7 +460,7 @@
           </div>
 
           <div class="sign-controls">
-            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Posisi Cap &amp; TTD (Manual)</div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Posisi &amp; Ukuran Cap / TTD (Manual)</div>
             <div class="sign-grid">
               <div>
                 <label>Cap X: <span id="v_capX">-22</span>px</label>
@@ -482,6 +483,10 @@
               <label style="font-size:11px;color:var(--muted);">
                 Ukuran Cap (px):
                 <input id="s_capSize" type="number" min="35" max="110" value="62" style="width:68px;" oninput="syncSignPos()" />
+              </label>
+              <label style="font-size:11px;color:var(--muted);">
+                Ukuran TTD (px):
+                <input id="s_ttdSize" type="number" min="32" max="95" value="56" style="width:68px;" oninput="syncSignPos()" />
               </label>
               <button type="button" class="btn" onclick="resetSignPos()">Reset</button>
               <button type="button" id="btnSavePreset" class="btn" style="display:none;" onclick="saveSignPreset()">Simpan Preset Global</button>
@@ -507,7 +512,7 @@
     const DEFAULT_NOMOR_TAHUN = String(new Date().getFullYear());
 
     const SESSION_KEY = 'pln_surat_session_v1';
-    const DEFAULT_SIGN_POS = { capX: -22, capY: 0, capSize: 62, ttdX: 18, ttdY: 0 };
+    const DEFAULT_SIGN_POS = { capX: -22, capY: 0, capSize: 62, ttdX: 18, ttdY: 0, ttdSize: 56 };
 
     let session = { unit: '', pin: '', role: '' };
     let state = { rows: [], periods: [], allowedUnits: [], config: {}, selected: new Set(), activeIdx: 0 };
@@ -677,13 +682,15 @@
       try {
         const local = JSON.parse(localStorage.getItem(posKey()) || '{}');
         const cfg = state.config || {};
-        const rawSize = local.capSize ?? cfg.capSize ?? DEFAULT_SIGN_POS.capSize;
+        const rawCapSize = local.capSize ?? cfg.capSize ?? DEFAULT_SIGN_POS.capSize;
+        const rawTtdSize = local.ttdSize ?? cfg.ttdSize ?? DEFAULT_SIGN_POS.ttdSize;
         return {
           capX: clampNum(local.capX ?? cfg.capX, -80, 120, DEFAULT_SIGN_POS.capX),
           capY: clampNum(local.capY ?? cfg.capY, -40, 40, DEFAULT_SIGN_POS.capY),
-          capSize: clampNum(rawSize || DEFAULT_SIGN_POS.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
+          capSize: clampNum(rawCapSize || DEFAULT_SIGN_POS.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
           ttdX: clampNum(local.ttdX ?? cfg.ttdX, -120, 80, DEFAULT_SIGN_POS.ttdX),
-          ttdY: clampNum(local.ttdY ?? cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY)
+          ttdY: clampNum(local.ttdY ?? cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY),
+          ttdSize: clampNum(rawTtdSize || DEFAULT_SIGN_POS.ttdSize, 32, 95, DEFAULT_SIGN_POS.ttdSize)
         };
       } catch (_) {
         return { ...DEFAULT_SIGN_POS };
@@ -696,6 +703,7 @@
       document.getElementById('s_capSize').value = p.capSize;
       document.getElementById('s_ttdX').value = p.ttdX;
       document.getElementById('s_ttdY').value = p.ttdY;
+      document.getElementById('s_ttdSize').value = p.ttdSize;
       updateSignLabels(p);
     }
 
@@ -712,7 +720,8 @@
         capY: clampNum(document.getElementById('s_capY').value, -40, 40, DEFAULT_SIGN_POS.capY),
         capSize: clampNum(document.getElementById('s_capSize').value, 35, 110, DEFAULT_SIGN_POS.capSize),
         ttdX: clampNum(document.getElementById('s_ttdX').value, -120, 80, DEFAULT_SIGN_POS.ttdX),
-        ttdY: clampNum(document.getElementById('s_ttdY').value, -40, 40, DEFAULT_SIGN_POS.ttdY)
+        ttdY: clampNum(document.getElementById('s_ttdY').value, -40, 40, DEFAULT_SIGN_POS.ttdY),
+        ttdSize: clampNum(document.getElementById('s_ttdSize').value, 32, 95, DEFAULT_SIGN_POS.ttdSize)
       };
       localStorage.setItem(posKey(), JSON.stringify(p));
       updateSignLabels(p);
@@ -727,7 +736,8 @@
         capY: clampNum(cfg.capY, -40, 40, DEFAULT_SIGN_POS.capY),
         capSize: clampNum(cfg.capSize || DEFAULT_SIGN_POS.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
         ttdX: clampNum(cfg.ttdX, -120, 80, DEFAULT_SIGN_POS.ttdX),
-        ttdY: clampNum(cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY)
+        ttdY: clampNum(cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY),
+        ttdSize: clampNum(cfg.ttdSize || DEFAULT_SIGN_POS.ttdSize, 32, 95, DEFAULT_SIGN_POS.ttdSize)
       };
       applySignControls(p);
       renderPreview();
@@ -1000,7 +1010,8 @@
             capY: String(p.capY),
             capSize: String(p.capSize),
             ttdX: String(p.ttdX),
-            ttdY: String(p.ttdY)
+            ttdY: String(p.ttdY),
+            ttdSize: String(p.ttdSize)
           }
         })
       });
@@ -1008,7 +1019,7 @@
       if (!result.ok) return alert(result.message || 'Gagal simpan preset.');
       Object.assign(state.config, p);
       setStatus('Preset tersimpan');
-      alert('Preset posisi Cap & TTD tersimpan ke CONFIG.');
+      alert('Preset posisi & ukuran Cap / TTD tersimpan ke CONFIG.');
     }
 
     function renderWatermarkHtml(text) {
@@ -1069,7 +1080,7 @@
                   <div>${esc(kotaTerbit)}, ${esc(tanggalTerbit)}</div>
                   <div><b>PEMBERI TUGAS,</b></div>
                   <div class="ttd-imgs">
-                    <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;">
+                    <div class="sign-stack" style="--cap-x:${p.capX}px;--cap-y:${p.capY}px;--cap-size:${p.capSize}px;--ttd-x:${p.ttdX}px;--ttd-y:${p.ttdY}px;--ttd-size:${p.ttdSize}px;">
                       <img class="media-sign ttd-img" src="${esc(ttdUrl)}" alt="TTD" referrerpolicy="no-referrer" />
                       <img class="media-sign cap-img" src="${esc(capUrl)}" alt="Cap" referrerpolicy="no-referrer" onerror="handleCapError(this)" />
                     </div>
