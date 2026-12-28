@@ -7,19 +7,33 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --text: #18202c;
-      --muted: #5b6778;
-      --line: #d6dde6;
-      --accent: #0077b6;
+      --bg-a: #e2edf3;
+      --bg-b: #f3f8fb;
+      --glass: rgba(255, 255, 255, 0.8);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --ink: #0f293a;
+      --muted: #4b6b7e;
+      --line: rgba(15, 118, 148, 0.16);
+      --cyan-hi: #22d3ee;
+      --cyan-mid: #0891b2;
+      --cyan-lo: #0e7490;
+      --teal-hi: #2dd4bf;
+      --teal-mid: #0d9488;
+      --teal-lo: #0f766e;
+      --amber-hi: #fbbf24;
+      --amber-mid: #f59e0b;
+      --amber-lo: #b45309;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(900px 420px at 12% -5%, rgba(34, 211, 238, 0.24), transparent 60%),
+        radial-gradient(760px 460px at 92% 8%, rgba(14, 116, 144, 0.16), transparent 58%),
+        linear-gradient(180deg, var(--bg-a) 0%, var(--bg-b) 100%);
+      color: var(--ink);
+      min-height: 100vh;
     }
 
     /* Login Gate */
@@ -32,151 +46,275 @@
     }
     .login-card {
       width: 100%;
-      max-width: 390px;
-      background: var(--card);
+      max-width: 400px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 36px rgba(15, 41, 58, 0.1);
     }
-    .login-card h2 { margin: 0 0 4px; font-size: 18px; }
-    .login-card p { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .login-card h2 { margin: 0 0 4px; font-size: 19px; color: var(--ink); }
+    .login-card p { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
     .field select, .field input {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
+      padding: 10px 14px;
+      border: 1px solid rgba(15, 118, 148, 0.22);
+      border-radius: 14px;
       font-size: 13px;
-      background: #fff;
+      background: var(--glass-strong);
+      color: var(--ink);
+      outline: none;
     }
-    .btn {
-      padding: 7px 11px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      font-size: 13px;
-      background: #fff;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .btn.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    .btn.full { width: 100%; padding: 9px 12px; }
     .err-text { color: #b91c1c; font-size: 12px; margin-top: 8px; min-height: 16px; }
 
-    /* Workspace */
+    /* Soft 3D Pill Buttons */
+    .btn {
+      border: 1px solid rgba(15, 118, 148, 0.22);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeaf1 100%);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 0 #b3cbd6, 0 6px 12px rgba(15, 41, 58, 0.08);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.03); }
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 #b3cbd6;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn.primary {
+      border: 0;
+      background: linear-gradient(180deg, var(--cyan-hi) 0%, var(--cyan-mid) 60%, var(--cyan-lo) 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 0 #155e75, 0 10px 18px rgba(8, 145, 178, 0.28);
+    }
+    .btn.primary:active:not(:disabled) {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 #155e75;
+    }
+
+    .btn.save {
+      border: 0;
+      background: linear-gradient(180deg, var(--teal-hi) 0%, var(--teal-mid) 60%, var(--teal-lo) 100%);
+      color: #f0fdfa;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 0 #115e59, 0 10px 18px rgba(13, 148, 136, 0.26);
+    }
+    .btn.save:active:not(:disabled) {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 #115e59;
+    }
+    .btn.save.dirty {
+      background: linear-gradient(180deg, var(--amber-hi) 0%, var(--amber-mid) 60%, var(--amber-lo) 100%);
+      color: #451a03;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 0 #78350f, 0 10px 18px rgba(245, 158, 11, 0.3);
+    }
+    .btn.full { width: 100%; padding: 10px 14px; }
+
+    /* Workspace & Frosted Toolbar */
     .app-wrap { display: none; }
     .toolbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--card);
+      z-index: 30;
+      background: linear-gradient(180deg, rgba(240, 249, 252, 0.94) 0%, rgba(219, 236, 243, 0.9) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
       padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+      box-shadow: 0 10px 24px rgba(15, 41, 58, 0.08);
     }
-    .toolbar select, .toolbar input {
-      padding: 7px 10px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      font-size: 13px;
-      background: #fff;
+    .toolbar select, .toolbar input[type="text"] {
+      padding: 8px 13px;
+      border: 1px solid rgba(15, 118, 148, 0.22);
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--glass-strong);
+      color: var(--ink);
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(15, 41, 58, 0.05);
     }
     .badge {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
+      background: rgba(8, 145, 178, 0.14);
+      color: #0e7490;
+      border: 1px solid rgba(8, 145, 178, 0.26);
     }
     .status-pill {
       margin-left: auto;
       font-size: 12px;
-      color: var(--muted);
-      padding: 4px 8px;
+      font-weight: 600;
+      color: #0f766e;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: #eef2f6;
+      background: rgba(13, 148, 136, 0.12);
+      border: 1px solid rgba(13, 148, 136, 0.25);
     }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: none;
+      position: sticky;
+      top: 56px;
+      z-index: 29;
+      padding: 8px 16px;
+      background: rgba(240, 249, 252, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .progress-wrap.show { display: block; }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(15, 118, 148, 0.14);
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee 0%, #0891b2 50%, #0d9488 100%);
+      transition: width 0.2s ease;
+    }
+
     .layout {
       display: grid;
-      grid-template-columns: 350px 1fr;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1440px;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1460px;
       margin: 0 auto;
     }
     .panel {
-      background: var(--card);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 12px;
+      border-radius: 22px;
+      padding: 15px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 28px rgba(15, 41, 58, 0.08);
     }
     .list-item {
       border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 8px 10px;
+      border-radius: 16px;
+      padding: 10px 12px;
       margin-bottom: 8px;
       cursor: pointer;
       display: flex;
-      gap: 8px;
+      gap: 9px;
       align-items: flex-start;
+      background: var(--glass-strong);
+      transition: transform 0.1s ease, box-shadow 0.12s ease;
     }
-    .list-item.active { border-color: var(--accent); background: #eef7fc; }
+    .list-item:hover { transform: translateY(-1px); }
+    .list-item.active {
+      background: linear-gradient(135deg, rgba(224, 247, 250, 0.98) 0%, rgba(207, 250, 254, 0.92) 100%);
+      border-color: rgba(8, 145, 178, 0.48);
+      box-shadow: 0 8px 16px rgba(8, 145, 178, 0.14);
+    }
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 9px;
       margin-bottom: 10px;
     }
-    .form-grid label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
-    .form-grid input {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      font-size: 12px;
+    .form-grid label, .batch-grid label, .sign-grid label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 3px;
     }
-    .batch-box {
-      border-top: 1px dashed var(--line);
-      padding-top: 10px;
-      margin-top: 8px;
+    .form-grid input, .batch-grid input, .inline-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid rgba(15, 118, 148, 0.22);
+      border-radius: 13px;
+      font-size: 12.5px;
+      background: var(--glass-strong);
+      color: var(--ink);
+      outline: none;
+    }
+    .batch-box, .sign-controls, .admin-box {
+      border-top: 1px dashed rgba(15, 118, 148, 0.26);
+      padding-top: 11px;
+      margin-top: 10px;
     }
     .batch-grid {
       display: grid;
-      grid-template-columns: 78px 1fr 78px;
-      gap: 6px;
+      grid-template-columns: 82px 1fr 82px;
+      gap: 8px;
       margin-bottom: 6px;
-    }
-    .batch-grid label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
-    .batch-grid input {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid var(--line);
-      border-radius: 5px;
-      font-size: 12px;
-    }
-    .sign-controls {
-      border-top: 1px dashed var(--line);
-      padding-top: 10px;
-      margin-top: 8px;
     }
     .sign-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 8px;
     }
-    .sign-grid label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
-    .sign-grid input[type="range"] { width: 100%; }
+    .sign-grid input[type="range"] { width: 100%; accent-color: #0891b2; }
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: rgba(224, 242, 254, 0.45);
+      border: 1px solid rgba(8, 145, 178, 0.16);
+    }
+    .visual-grid label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .visual-grid input[type="range"] { width: 100%; accent-color: #0d9488; }
     .preview-wrap {
       display: flex;
       flex-direction: column;
@@ -184,14 +322,15 @@
       gap: 14px;
     }
 
-    /* A5 Duplex (148mm x 210mm) */
+    /* A5 Duplex (148mm x 210mm) - Print Formal */
     .a5-page {
       width: 148mm;
       height: 210mm;
       background: #fff;
-      padding: 9mm 10mm 23mm;
+      padding: 9mm 10mm var(--a5-pad-bottom, 23mm);
       border: 1px solid #cbd5e1;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      border-radius: 6px;
+      box-shadow: 0 10px 26px rgba(15, 41, 58, 0.12);
       position: relative;
       overflow: hidden;
       font-size: 9.2pt;
@@ -213,7 +352,7 @@
       gap: 28px 18px;
       align-content: center;
       transform: rotate(-28deg);
-      opacity: 0.075;
+      opacity: var(--wm-opacity, 0.075);
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -330,9 +469,9 @@
       background: rgba(255, 255, 255, 0.94);
     }
     .qr-box {
-      width: 18mm;
-      height: 18mm;
-      flex: 0 0 18mm;
+      width: var(--qr-size, 18mm);
+      height: var(--qr-size, 18mm);
+      flex: 0 0 var(--qr-size, 18mm);
       border: 1px solid #cbd5e1;
       padding: 0.5mm;
       background: #fff;
@@ -345,16 +484,17 @@
 
     @page { size: A5 portrait; margin: 0; }
     @media print {
-      body { background: #fff; }
-      .login-wrap, .toolbar, .panel.left-panel, .editor-box { display: none !important; }
+      body { background: #fff !important; }
+      .login-wrap, .toolbar, .progress-wrap, .panel.left-panel, .editor-box { display: none !important; }
       .layout { display: block; padding: 0; margin: 0; }
       .preview-wrap { gap: 0; }
       .a5-page {
         border: none;
+        border-radius: 0;
         box-shadow: none;
         width: 148mm;
         height: 210mm;
-        padding: 9mm 10mm 23mm;
+        padding: 9mm 10mm var(--a5-pad-bottom, 23mm);
         margin: 0;
       }
     }
@@ -365,7 +505,7 @@
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <h2>Surat Tugas A5 Duplex</h2>
-      <p>PT. PLN Services • Masuk sesuai hak akses unit</p>
+      <p>PT. PLN Services • Slate-Cyan Modern</p>
       <div class="field">
         <label>Unit / Kantor</label>
         <select id="loginUnit">
@@ -383,7 +523,7 @@
         <label>PIN Unit</label>
         <input id="loginPin" type="password" placeholder="Masukkan PIN" onkeydown="if(event.key==='Enter') doLogin()" />
       </div>
-      <button type="button" class="btn primary full" onclick="doLogin()">Masuk</button>
+      <button type="button" id="btnLogin" class="btn primary full" onclick="doLogin()">Masuk</button>
       <div id="loginError" class="err-text"></div>
     </div>
   </div>
@@ -397,26 +537,34 @@
       <input id="searchNama" type="text" placeholder="Cari nama / no induk..." oninput="renderList()" />
       <button type="button" class="btn" onclick="selectFiltered(true)">Pilih Filter</button>
       <button type="button" class="btn" onclick="selectFiltered(false)">Batal Pilih</button>
-      <label style="font-size:12px;">
-        <input type="checkbox" id="toggleMedia" checked onchange="renderPreview()" /> Cap &amp; TTD
-      </label>
-      <label style="font-size:12px;">
-        <input type="checkbox" id="toggleWatermark" checked onchange="renderPreview()" /> Watermark
-      </label>
-      <button type="button" class="btn" onclick="saveRows()">Simpan Data</button>
+      <label class="toggle-pill"><input type="checkbox" id="toggleMedia" checked onchange="renderPreview()" /> Cap &amp; TTD</label>
+      <label class="toggle-pill"><input type="checkbox" id="toggleWatermark" checked onchange="renderPreview()" /> Watermark</label>
+      <button type="button" id="btnSaveRows" class="btn save" onclick="saveRows()">Simpan Data</button>
       <button type="button" class="btn primary" onclick="window.print()">Print A5 Duplex</button>
       <button type="button" class="btn" onclick="logout()">Keluar</button>
       <span id="statusPill" class="status-pill">Siap</span>
     </div>
 
+    <div id="progressWrap" class="progress-wrap">
+      <div class="progress-head">
+        <span id="progressLabel">Memproses...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </div>
+
     <div class="layout">
       <div class="panel left-panel">
+        <div class="section-label">Daftar Pegawai</div>
         <div id="countInfo" style="font-size:12px;color:var(--muted);margin-bottom:8px;"></div>
-        <div id="listContainer" style="max-height:76vh;overflow:auto;"></div>
+        <div id="listContainer" style="max-height:74vh;overflow:auto;padding-right:2px;"></div>
       </div>
 
       <div class="preview-wrap">
         <div class="panel editor-box" style="width:100%;max-width:148mm;">
+          <div class="section-label">Editor Pegawai Aktif</div>
           <div class="form-grid">
             <div><label>Nomor Surat (Aktif)</label><input id="f_nomor" oninput="syncActive()" /></div>
             <div><label>Penempatan / Unit</label><input id="f_unit" oninput="syncActive()" /></div>
@@ -429,7 +577,7 @@
           </div>
 
           <div class="batch-box">
-            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Nomor Surat Massal (Berlaku untuk Seluruh Pegawai)</div>
+            <div class="section-label">Nomor Surat Massal</div>
             <div class="batch-grid">
               <div>
                 <label>No. Urut</label>
@@ -444,24 +592,36 @@
                 <input id="b_tahun" type="text" placeholder="2026" oninput="updateBatchPreviewText()" />
               </div>
             </div>
-            <div id="b_preview" style="font-size:11px;color:var(--muted);margin-bottom:6px;"></div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div id="b_preview" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn" onclick="applyBatchNomor('selected')">Terapkan ke Dipilih</button>
               <button type="button" class="btn" onclick="applyBatchNomor('filtered')">Terapkan ke Semua Tampil</button>
               <button type="button" id="btnSaveNomorCfg" class="btn" style="display:none;" onclick="saveNomorConfig()">Simpan Format ke CONFIG</button>
             </div>
           </div>
 
-          <div id="adminConfigBox" style="display:none;border-top:1px dashed var(--line);padding-top:10px;margin-top:8px;">
-            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Dasar Surat Kuasa (Tahunan • Super Admin)</div>
+          <div id="adminConfigBox" class="admin-box" style="display:none;">
+            <div class="section-label">Dasar Surat Kuasa (Super Admin)</div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="f_dasarKuasa" type="text" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:5px;font-size:12px;" oninput="syncDasarKuasa()" />
-              <button type="button" class="btn" onclick="saveDasarKuasa()">Simpan ke CONFIG</button>
+              <input id="f_dasarKuasa" type="text" class="inline-input" style="flex:1;" oninput="syncDasarKuasa()" />
+              <button type="button" id="btnSaveKuasa" class="btn" onclick="saveDasarKuasa()">Simpan CONFIG</button>
             </div>
           </div>
 
           <div class="sign-controls">
-            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Posisi &amp; Ukuran Cap / TTD (Manual)</div>
+            <div class="section-label">Tampilan QR, Watermark &amp; Cap/TTD</div>
+
+            <div class="visual-grid">
+              <div>
+                <label><span>Ukuran QR Code</span><span id="v_qrSize">18 mm</span></label>
+                <input id="s_qrSize" type="range" min="12" max="24" step="0.5" value="18" oninput="syncSignPos()" />
+              </div>
+              <div>
+                <label><span>Opacity Watermark</span><span id="v_wmOpacity">8%</span></label>
+                <input id="s_wmOpacity" type="range" min="0.02" max="0.20" step="0.01" value="0.08" oninput="syncSignPos()" />
+              </div>
+            </div>
+
             <div class="sign-grid">
               <div>
                 <label>Cap X: <span id="v_capX">-22</span>px</label>
@@ -481,16 +641,16 @@
               </div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <label style="font-size:11px;color:var(--muted);">
+              <label style="font-size:11.5px;color:var(--muted);">
                 Ukuran Cap (px):
-                <input id="s_capSize" type="number" min="35" max="110" value="62" style="width:68px;" oninput="syncSignPos()" />
+                <input id="s_capSize" type="number" min="35" max="110" value="62" class="inline-input" style="width:72px;display:inline-block;" oninput="syncSignPos()" />
               </label>
-              <label style="font-size:11px;color:var(--muted);">
+              <label style="font-size:11.5px;color:var(--muted);">
                 Ukuran TTD (px):
-                <input id="s_ttdSize" type="number" min="32" max="95" value="56" style="width:68px;" oninput="syncSignPos()" />
+                <input id="s_ttdSize" type="number" min="32" max="95" value="56" class="inline-input" style="width:72px;display:inline-block;" oninput="syncSignPos()" />
               </label>
               <button type="button" class="btn" onclick="resetSignPos()">Reset</button>
-              <button type="button" id="btnSavePreset" class="btn" style="display:none;" onclick="saveSignPreset()">Simpan Preset Global</button>
+              <button type="button" id="btnSavePreset" class="btn primary" style="display:none;" onclick="saveSignPreset()">Simpan Preset Global</button>
             </div>
           </div>
         </div>
@@ -513,13 +673,48 @@
     const DEFAULT_NOMOR_TAHUN = String(new Date().getFullYear());
 
     const SESSION_KEY = 'pln_surat_session_v1';
-    const DEFAULT_SIGN_POS = { capX: -22, capY: 0, capSize: 62, ttdX: 18, ttdY: 0, ttdSize: 56 };
+    const DEFAULT_SIGN_POS = {
+      capX: -22, capY: 0, capSize: 62,
+      ttdX: 18, ttdY: 0, ttdSize: 56,
+      qrSize: 18, wmOpacity: 0.08
+    };
 
     let session = { unit: '', pin: '', role: '' };
     let state = { rows: [], periods: [], allowedUnits: [], config: {}, selected: new Set(), activeIdx: 0 };
+    let progressTimer = null;
 
     function setStatus(t) { document.getElementById('statusPill').textContent = t; }
     function posKey() { return `pln_surat_pos_${session.unit || 'default'}`; }
+
+    function showProgress(label, pct) {
+      const wrap = document.getElementById('progressWrap');
+      wrap.classList.add('show');
+      document.getElementById('progressLabel').textContent = label;
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      document.getElementById('progressPct').textContent = `${clamped}%`;
+      document.getElementById('progressBar').style.width = `${clamped}%`;
+    }
+
+    function hideProgress(delayMs = 450) {
+      clearTimeout(progressTimer);
+      progressTimer = setTimeout(() => {
+        document.getElementById('progressWrap').classList.remove('show');
+        document.getElementById('progressBar').style.width = '0%';
+      }, delayMs);
+    }
+
+    function updateDirtyBadge() {
+      const count = state.rows.filter(r => r._dirty).length;
+      const btn = document.getElementById('btnSaveRows');
+      if (!btn) return;
+      if (count > 0) {
+        btn.classList.add('dirty');
+        btn.textContent = `Simpan Data (${count}*)`;
+      } else {
+        btn.classList.remove('dirty');
+        btn.textContent = 'Simpan Data';
+      }
+    }
 
     function normalizePlacement(unit) {
       const u = String(unit || '').trim();
@@ -537,7 +732,7 @@
 
     function clampNum(val, min, max, fallback) {
       const n = Number(val);
-      if (!Number.isFinite(n) || (n === 0 && fallback !== 0 && val === '')) return fallback;
+      if (!Number.isFinite(n) || (val === '' || val === null || val === undefined)) return fallback;
       return Math.min(max, Math.max(min, n));
     }
 
@@ -563,54 +758,70 @@
 
     function applyBatchNomor(scope) {
       const nomor = composeBatchNomor();
-      let targetIdxs = [];
-      if (scope === 'selected') {
-        targetIdxs = Array.from(state.selected);
-      } else {
-        targetIdxs = filteredRows().map(x => x.idx);
-      }
+      const targetIdxs = scope === 'selected'
+        ? Array.from(state.selected)
+        : filteredRows().map(x => x.idx);
+
       if (!targetIdxs.length) {
         return alert('Tidak ada pegawai yang dipilih/ditampilkan.');
       }
-      targetIdxs.forEach(idx => {
+
+      showProgress('Menerapkan nomor surat massal...', 15);
+      const total = targetIdxs.length;
+      targetIdxs.forEach((idx, i) => {
         if (state.rows[idx]) {
           state.rows[idx].nomorSurat = nomor;
           state.rows[idx]._dirty = true;
         }
+        if (i === total - 1 || i % 5 === 0) {
+          showProgress(`Menerapkan nomor (${i + 1}/${total})...`, 15 + ((i + 1) / total) * 80);
+        }
       });
+
       loadEditor();
       renderList();
       renderPreview();
-      setStatus(`${targetIdxs.length} nomor diubah`);
+      updateDirtyBadge();
+      showProgress(`Selesai menerapkan ke ${total} pegawai`, 100);
+      setStatus(`${total} belum disimpan`);
+      hideProgress(700);
     }
 
     async function saveNomorConfig() {
+      const btn = document.getElementById('btnSaveNomorCfg');
       const urut = String(document.getElementById('b_urut').value || '').trim() || DEFAULT_NOMOR_URUT;
       const prefix = String(document.getElementById('b_prefix').value || '').trim() || DEFAULT_NOMOR_PREFIX;
       const tahun = String(document.getElementById('b_tahun').value || '').trim() || DEFAULT_NOMOR_TAHUN;
 
-      setStatus('Menyimpan format nomor...');
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'saveConfig',
-          unit: session.unit,
-          pin: session.pin,
-          payload: {
-            nomorSuratUrut: urut,
-            nomorSuratPrefix: prefix,
-            nomorSuratTahun: tahun
-          }
-        })
-      });
-      const result = await res.json();
-      if (!result.ok) return alert(result.message || 'Gagal menyimpan format nomor.');
-      state.config.nomorSuratUrut = urut;
-      state.config.nomorSuratPrefix = prefix;
-      state.config.nomorSuratTahun = tahun;
-      setStatus('Format nomor tersimpan');
-      alert('Format nomor surat tersimpan ke CONFIG.');
+      btn.disabled = true;
+      showProgress('Menyimpan format nomor ke CONFIG...', 35);
+      setStatus('Menyimpan format...');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveConfig',
+            unit: session.unit,
+            pin: session.pin,
+            payload: { nomorSuratUrut: urut, nomorSuratPrefix: prefix, nomorSuratTahun: tahun }
+          })
+        });
+        showProgress('Memvalidasi respons server...', 80);
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.message || 'Gagal menyimpan format nomor.');
+        state.config.nomorSuratUrut = urut;
+        state.config.nomorSuratPrefix = prefix;
+        state.config.nomorSuratTahun = tahun;
+        showProgress('Format nomor tersimpan', 100);
+        setStatus('Format tersimpan');
+        alert('Format nomor surat tersimpan ke CONFIG.');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        hideProgress(650);
+      }
     }
 
     function buildVerifyCode(row, periodeSelesai) {
@@ -688,15 +899,15 @@
       try {
         const local = JSON.parse(localStorage.getItem(posKey()) || '{}');
         const cfg = state.config || {};
-        const rawCapSize = local.capSize ?? cfg.capSize ?? DEFAULT_SIGN_POS.capSize;
-        const rawTtdSize = local.ttdSize ?? cfg.ttdSize ?? DEFAULT_SIGN_POS.ttdSize;
         return {
           capX: clampNum(local.capX ?? cfg.capX, -80, 120, DEFAULT_SIGN_POS.capX),
           capY: clampNum(local.capY ?? cfg.capY, -40, 40, DEFAULT_SIGN_POS.capY),
-          capSize: clampNum(rawCapSize || DEFAULT_SIGN_POS.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
+          capSize: clampNum(local.capSize ?? cfg.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
           ttdX: clampNum(local.ttdX ?? cfg.ttdX, -120, 80, DEFAULT_SIGN_POS.ttdX),
           ttdY: clampNum(local.ttdY ?? cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY),
-          ttdSize: clampNum(rawTtdSize || DEFAULT_SIGN_POS.ttdSize, 32, 95, DEFAULT_SIGN_POS.ttdSize)
+          ttdSize: clampNum(local.ttdSize ?? cfg.ttdSize, 32, 95, DEFAULT_SIGN_POS.ttdSize),
+          qrSize: clampNum(local.qrSize ?? cfg.qrSize, 12, 24, DEFAULT_SIGN_POS.qrSize),
+          wmOpacity: clampNum(local.wmOpacity ?? cfg.watermarkOpacity, 0.02, 0.20, DEFAULT_SIGN_POS.wmOpacity)
         };
       } catch (_) {
         return { ...DEFAULT_SIGN_POS };
@@ -710,6 +921,8 @@
       document.getElementById('s_ttdX').value = p.ttdX;
       document.getElementById('s_ttdY').value = p.ttdY;
       document.getElementById('s_ttdSize').value = p.ttdSize;
+      document.getElementById('s_qrSize').value = p.qrSize;
+      document.getElementById('s_wmOpacity').value = p.wmOpacity;
       updateSignLabels(p);
     }
 
@@ -718,6 +931,8 @@
       document.getElementById('v_capY').textContent = p.capY;
       document.getElementById('v_ttdX').textContent = p.ttdX;
       document.getElementById('v_ttdY').textContent = p.ttdY;
+      document.getElementById('v_qrSize').textContent = `${p.qrSize} mm`;
+      document.getElementById('v_wmOpacity').textContent = `${Math.round(p.wmOpacity * 100)}%`;
     }
 
     function syncSignPos() {
@@ -727,7 +942,9 @@
         capSize: clampNum(document.getElementById('s_capSize').value, 35, 110, DEFAULT_SIGN_POS.capSize),
         ttdX: clampNum(document.getElementById('s_ttdX').value, -120, 80, DEFAULT_SIGN_POS.ttdX),
         ttdY: clampNum(document.getElementById('s_ttdY').value, -40, 40, DEFAULT_SIGN_POS.ttdY),
-        ttdSize: clampNum(document.getElementById('s_ttdSize').value, 32, 95, DEFAULT_SIGN_POS.ttdSize)
+        ttdSize: clampNum(document.getElementById('s_ttdSize').value, 32, 95, DEFAULT_SIGN_POS.ttdSize),
+        qrSize: clampNum(document.getElementById('s_qrSize').value, 12, 24, DEFAULT_SIGN_POS.qrSize),
+        wmOpacity: clampNum(document.getElementById('s_wmOpacity').value, 0.02, 0.20, DEFAULT_SIGN_POS.wmOpacity)
       };
       localStorage.setItem(posKey(), JSON.stringify(p));
       updateSignLabels(p);
@@ -740,10 +957,12 @@
       const p = {
         capX: clampNum(cfg.capX, -80, 120, DEFAULT_SIGN_POS.capX),
         capY: clampNum(cfg.capY, -40, 40, DEFAULT_SIGN_POS.capY),
-        capSize: clampNum(cfg.capSize || DEFAULT_SIGN_POS.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
+        capSize: clampNum(cfg.capSize, 35, 110, DEFAULT_SIGN_POS.capSize),
         ttdX: clampNum(cfg.ttdX, -120, 80, DEFAULT_SIGN_POS.ttdX),
         ttdY: clampNum(cfg.ttdY, -40, 40, DEFAULT_SIGN_POS.ttdY),
-        ttdSize: clampNum(cfg.ttdSize || DEFAULT_SIGN_POS.ttdSize, 32, 95, DEFAULT_SIGN_POS.ttdSize)
+        ttdSize: clampNum(cfg.ttdSize, 32, 95, DEFAULT_SIGN_POS.ttdSize),
+        qrSize: clampNum(cfg.qrSize, 12, 24, DEFAULT_SIGN_POS.qrSize),
+        wmOpacity: clampNum(cfg.watermarkOpacity, 0.02, 0.20, DEFAULT_SIGN_POS.wmOpacity)
       };
       applySignControls(p);
       renderPreview();
@@ -760,6 +979,7 @@
     }
 
     async function doLogin() {
+      const btn = document.getElementById('btnLogin');
       const unit = document.getElementById('loginUnit').value;
       const pin = document.getElementById('loginPin').value.trim();
       const errEl = document.getElementById('loginError');
@@ -770,6 +990,8 @@
         return;
       }
 
+      btn.disabled = true;
+      btn.textContent = 'Memuat...';
       try {
         const url = `${API_URL}?action=init&unit=${encodeURIComponent(unit)}&pin=${encodeURIComponent(pin)}`;
         const res = await fetch(url);
@@ -781,6 +1003,9 @@
         setupWorkspace(data);
       } catch (err) {
         errEl.textContent = err.message || 'Gagal terhubung ke server.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
       }
     }
 
@@ -839,6 +1064,7 @@
       updateBatchPreviewText();
 
       applySignControls(getSignPos());
+      updateDirtyBadge();
       renderList();
       loadEditor();
       renderPreview();
@@ -847,11 +1073,17 @@
 
     async function reloadPeriod() {
       const periode = document.getElementById('filterPeriode').value;
+      showProgress('Memuat data periode...', 35);
       setStatus('Memuat periode...');
-      const url = `${API_URL}?action=init&unit=${encodeURIComponent(session.unit)}&pin=${encodeURIComponent(session.pin)}&periode=${encodeURIComponent(periode)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data.ok) setupWorkspace(data);
+      try {
+        const url = `${API_URL}?action=init&unit=${encodeURIComponent(session.unit)}&pin=${encodeURIComponent(session.pin)}&periode=${encodeURIComponent(periode)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok) setupWorkspace(data);
+        showProgress('Periode dimuat', 100);
+      } finally {
+        hideProgress(500);
+      }
     }
 
     function filteredRows() {
@@ -895,7 +1127,7 @@
         <div class="list-item ${idx === state.activeIdx ? 'active' : ''}" onclick="selectActive(${idx})">
           <input type="checkbox" ${state.selected.has(idx) ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck(${idx})" />
           <div>
-            <div style="font-weight:700;font-size:12px;">${esc(r.namaPenerima)}</div>
+            <div style="font-weight:700;font-size:12.5px;">${esc(r.namaPenerima)} ${r._dirty ? '<span style="color:#d97706;">•</span>' : ''}</div>
             <div style="font-size:11px;color:var(--muted);">${esc(normalizePlacement(r.penempatan))} • ${esc(r.jabatan)}</div>
           </div>
         </div>
@@ -939,6 +1171,7 @@
       r.jabatan = document.getElementById('f_jabatan').value;
       r.pemberiTugas = document.getElementById('f_pemberi').value;
       r._dirty = true;
+      updateDirtyBadge();
       renderList();
       renderPreview();
     }
@@ -956,76 +1189,121 @@
     }
 
     async function saveDasarKuasa() {
+      const btn = document.getElementById('btnSaveKuasa');
       const val = document.getElementById('f_dasarKuasa').value.trim();
       if (!val) return alert('Dasar Surat Kuasa tidak boleh kosong.');
+      btn.disabled = true;
+      showProgress('Menyimpan Dasar Surat Kuasa...', 40);
       setStatus('Menyimpan surat kuasa...');
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'saveConfig',
-          unit: session.unit,
-          pin: session.pin,
-          payload: { dasarSuratKuasa: val }
-        })
-      });
-      const result = await res.json();
-      if (!result.ok) return alert(result.message || 'Gagal simpan dasar surat kuasa.');
-      state.config.dasarSuratKuasa = val;
-      setStatus('CONFIG tersimpan');
-      alert('Dasar Surat Kuasa tersimpan ke CONFIG.');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveConfig',
+            unit: session.unit,
+            pin: session.pin,
+            payload: { dasarSuratKuasa: val }
+          })
+        });
+        showProgress('Menyelesaikan...', 85);
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.message || 'Gagal simpan dasar surat kuasa.');
+        state.config.dasarSuratKuasa = val;
+        showProgress('CONFIG tersimpan', 100);
+        setStatus('CONFIG tersimpan');
+        alert('Dasar Surat Kuasa tersimpan ke CONFIG.');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        hideProgress(650);
+      }
     }
 
     async function saveRows() {
       const dirty = state.rows.filter(r => r._dirty);
       if (!dirty.length) return alert('Tidak ada perubahan untuk disimpan.');
+      const btn = document.getElementById('btnSaveRows');
       const cleanUpdates = dirty.map(({ _dirty, ...rest }) => ({
         ...rest,
         penempatan: normalizePlacement(rest.penempatan)
       }));
+
+      btn.disabled = true;
+      showProgress(`Mengirim ${cleanUpdates.length} baris ke Google Sheets...`, 25);
       setStatus('Menyimpan...');
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'saveRows',
-          unit: session.unit,
-          pin: session.pin,
-          payload: { updates: cleanUpdates, newRows: [] }
-        })
-      });
-      const result = await res.json();
-      if (!result.ok) return alert('Gagal simpan: ' + result.message);
-      dirty.forEach(r => delete r._dirty);
-      setStatus('Tersimpan');
-      alert(`Berhasil menyimpan ${result.updated} baris.`);
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveRows',
+            unit: session.unit,
+            pin: session.pin,
+            payload: { updates: cleanUpdates, newRows: [] }
+          })
+        });
+        showProgress('Memvalidasi penyimpanan...', 80);
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.message || 'Gagal menyimpan data.');
+        dirty.forEach(r => delete r._dirty);
+        updateDirtyBadge();
+        renderList();
+        showProgress(`Berhasil menyimpan ${result.updated} baris`, 100);
+        setStatus('Tersimpan');
+        alert(`Berhasil menyimpan ${result.updated} baris.`);
+      } catch (err) {
+        setStatus('Gagal simpan');
+        alert('Gagal simpan: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        hideProgress(750);
+      }
     }
 
     async function saveSignPreset() {
+      const btn = document.getElementById('btnSavePreset');
       const p = getSignPos();
+      btn.disabled = true;
+      showProgress('Menyimpan preset global...', 40);
       setStatus('Menyimpan preset...');
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'saveConfig',
-          unit: session.unit,
-          pin: session.pin,
-          payload: {
-            capX: String(p.capX),
-            capY: String(p.capY),
-            capSize: String(p.capSize),
-            ttdX: String(p.ttdX),
-            ttdY: String(p.ttdY),
-            ttdSize: String(p.ttdSize)
-          }
-        })
-      });
-      const result = await res.json();
-      if (!result.ok) return alert(result.message || 'Gagal simpan preset.');
-      Object.assign(state.config, p);
-      setStatus('Preset tersimpan');
-      alert('Preset posisi & ukuran Cap / TTD tersimpan ke CONFIG.');
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveConfig',
+            unit: session.unit,
+            pin: session.pin,
+            payload: {
+              capX: String(p.capX),
+              capY: String(p.capY),
+              capSize: String(p.capSize),
+              ttdX: String(p.ttdX),
+              ttdY: String(p.ttdY),
+              ttdSize: String(p.ttdSize),
+              qrSize: String(p.qrSize),
+              watermarkOpacity: String(p.wmOpacity)
+            }
+          })
+        });
+        showProgress('Menyelesaikan...', 85);
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.message || 'Gagal simpan preset.');
+        Object.assign(state.config, {
+          ...p,
+          watermarkOpacity: String(p.wmOpacity)
+        });
+        showProgress('Preset global tersimpan', 100);
+        setStatus('Preset tersimpan');
+        alert('Preset Cap/TTD, ukuran QR, dan opacity watermark tersimpan ke CONFIG.');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        hideProgress(650);
+      }
     }
 
     function renderWatermarkHtml(text) {
@@ -1037,6 +1315,9 @@
       const showMedia = document.getElementById('toggleMedia').checked;
       const showWatermark = document.getElementById('toggleWatermark').checked;
       const p = getSignPos();
+      const padBottom = Math.max(20, p.qrSize + 6);
+      const pageVars = `--qr-size:${p.qrSize}mm;--wm-opacity:${p.wmOpacity};--a5-pad-bottom:${padBottom}mm;`;
+
       const idxs = Array.from(state.selected).sort((a, b) => a - b);
       const targets = idxs.length ? idxs.map(i => state.rows[i]).filter(Boolean) : [state.rows[state.activeIdx]].filter(Boolean);
 
@@ -1065,7 +1346,7 @@
         qrPayloadList.push({ id: qrId, text: verifyUrl });
 
         return `
-          <section class="a5-page ${showMedia ? '' : 'hidden-media'} ${showWatermark ? '' : 'no-watermark'}">
+          <section class="a5-page ${showMedia ? '' : 'hidden-media'} ${showWatermark ? '' : 'no-watermark'}" style="${pageVars}">
             ${renderWatermarkHtml(wmText)}
             <div class="a5-content">
               <div class="kop">
@@ -1105,7 +1386,7 @@
             </div>
           </section>
 
-          <section class="a5-page ${showWatermark ? '' : 'no-watermark'}">
+          <section class="a5-page ${showWatermark ? '' : 'no-watermark'}" style="${pageVars}">
             ${renderWatermarkHtml(wmText)}
             <div class="a5-content">
               <div class="title" style="margin-top:6mm;">SANKSI PETUGAS</div>
