@@ -144,10 +144,29 @@
       border-radius: 5px;
       font-size: 12px;
     }
+    .batch-box {
+      border-top: 1px dashed var(--line);
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+    .batch-grid {
+      display: grid;
+      grid-template-columns: 78px 1fr 78px;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .batch-grid label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 2px; }
+    .batch-grid input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      font-size: 12px;
+    }
     .sign-controls {
       border-top: 1px dashed var(--line);
       padding-top: 10px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .sign-grid {
       display: grid;
@@ -397,7 +416,7 @@
       <div class="preview-wrap">
         <div class="panel editor-box" style="width:100%;max-width:148mm;">
           <div class="form-grid">
-            <div><label>Nomor Surat</label><input id="f_nomor" oninput="syncActive()" /></div>
+            <div><label>Nomor Surat (Aktif)</label><input id="f_nomor" oninput="syncActive()" /></div>
             <div><label>Penempatan / Unit</label><input id="f_unit" oninput="syncActive()" /></div>
             <div><label>Nama Penerima</label><input id="f_nama" oninput="syncActive()" /></div>
             <div><label>No. Induk</label><input id="f_nik" oninput="syncActive()" /></div>
@@ -405,6 +424,30 @@
             <div><label>Pemberi Tugas</label><input id="f_pemberi" oninput="syncActive()" /></div>
             <div><label>Tanggal Terbit</label><input id="f_tgl" oninput="syncConfigPreview()" /></div>
             <div><label>Berlaku s.d.</label><input id="f_akhir" oninput="syncConfigPreview()" /></div>
+          </div>
+
+          <div class="batch-box">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;">Nomor Surat Massal (Berlaku untuk Seluruh Pegawai)</div>
+            <div class="batch-grid">
+              <div>
+                <label>No. Urut</label>
+                <input id="b_urut" type="text" placeholder="01" oninput="updateBatchPreviewText()" />
+              </div>
+              <div>
+                <label>Format / Prefix</label>
+                <input id="b_prefix" type="text" placeholder="STG/SDM.00.03/AREA.SKI-CJR" oninput="updateBatchPreviewText()" />
+              </div>
+              <div>
+                <label>Tahun</label>
+                <input id="b_tahun" type="text" placeholder="2026" oninput="updateBatchPreviewText()" />
+              </div>
+            </div>
+            <div id="b_preview" style="font-size:11px;color:var(--muted);margin-bottom:6px;"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="applyBatchNomor('selected')">Terapkan ke Dipilih</button>
+              <button type="button" class="btn" onclick="applyBatchNomor('filtered')">Terapkan ke Semua Tampil</button>
+              <button type="button" id="btnSaveNomorCfg" class="btn" style="display:none;" onclick="saveNomorConfig()">Simpan Format ke CONFIG</button>
+            </div>
           </div>
 
           <div id="adminConfigBox" style="display:none;border-top:1px dashed var(--line);padding-top:10px;margin-top:8px;">
@@ -459,6 +502,10 @@
     const DEFAULT_TTD_URL  = 'https://raw.githubusercontent.com/Kurnia-Eka/Surat-Tugas/main/TTD%20Irwan%20Munandar.png';
     const DEFAULT_DASAR_KUASA = 'Surat Kuasa PT. PLN (Persero) UP3 Sukabumi Nomor 0001.Sku/DAN.01.02/F02130000/2026 Tanggal 02 Januari 2026';
 
+    const DEFAULT_NOMOR_URUT = '01';
+    const DEFAULT_NOMOR_PREFIX = 'STG/SDM.00.03/AREA.SKI-CJR';
+    const DEFAULT_NOMOR_TAHUN = String(new Date().getFullYear());
+
     const SESSION_KEY = 'pln_surat_session_v1';
     const DEFAULT_SIGN_POS = { capX: -22, capY: 0, capSize: 62, ttdX: 18, ttdY: 0 };
 
@@ -495,6 +542,69 @@
         u = u.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/');
       }
       return u;
+    }
+
+    function composeBatchNomor() {
+      const urut = String(document.getElementById('b_urut').value || '').trim() || DEFAULT_NOMOR_URUT;
+      const prefix = String(document.getElementById('b_prefix').value || '').trim().replace(/^\/+|\/+$/g, '') || DEFAULT_NOMOR_PREFIX;
+      const tahun = String(document.getElementById('b_tahun').value || '').trim() || DEFAULT_NOMOR_TAHUN;
+      return `${urut}.${prefix}/${tahun}`;
+    }
+
+    function updateBatchPreviewText() {
+      document.getElementById('b_preview').textContent = `Hasil: ${composeBatchNomor()}`;
+    }
+
+    function applyBatchNomor(scope) {
+      const nomor = composeBatchNomor();
+      let targetIdxs = [];
+      if (scope === 'selected') {
+        targetIdxs = Array.from(state.selected);
+      } else {
+        targetIdxs = filteredRows().map(x => x.idx);
+      }
+      if (!targetIdxs.length) {
+        return alert('Tidak ada pegawai yang dipilih/ditampilkan.');
+      }
+      targetIdxs.forEach(idx => {
+        if (state.rows[idx]) {
+          state.rows[idx].nomorSurat = nomor;
+          state.rows[idx]._dirty = true;
+        }
+      });
+      loadEditor();
+      renderList();
+      renderPreview();
+      setStatus(`${targetIdxs.length} nomor diubah`);
+    }
+
+    async function saveNomorConfig() {
+      const urut = String(document.getElementById('b_urut').value || '').trim() || DEFAULT_NOMOR_URUT;
+      const prefix = String(document.getElementById('b_prefix').value || '').trim() || DEFAULT_NOMOR_PREFIX;
+      const tahun = String(document.getElementById('b_tahun').value || '').trim() || DEFAULT_NOMOR_TAHUN;
+
+      setStatus('Menyimpan format nomor...');
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveConfig',
+          unit: session.unit,
+          pin: session.pin,
+          payload: {
+            nomorSuratUrut: urut,
+            nomorSuratPrefix: prefix,
+            nomorSuratTahun: tahun
+          }
+        })
+      });
+      const result = await res.json();
+      if (!result.ok) return alert(result.message || 'Gagal menyimpan format nomor.');
+      state.config.nomorSuratUrut = urut;
+      state.config.nomorSuratPrefix = prefix;
+      state.config.nomorSuratTahun = tahun;
+      setStatus('Format nomor tersimpan');
+      alert('Format nomor surat tersimpan ke CONFIG.');
     }
 
     function buildVerifyCode(row, periodeSelesai) {
@@ -673,9 +783,8 @@
       document.getElementById('roleBadge').textContent =
         isSuper ? `SUPER ADMIN • ${session.unit}` : `ADMIN UNIT • ${session.unit}`;
       document.getElementById('btnSavePreset').style.display = isSuper ? 'inline-block' : 'none';
-
-      const adminBox = document.getElementById('adminConfigBox');
-      adminBox.style.display = isSuper ? 'block' : 'none';
+      document.getElementById('btnSaveNomorCfg').style.display = isSuper ? 'inline-block' : 'none';
+      document.getElementById('adminConfigBox').style.display = isSuper ? 'block' : 'none';
 
       const rawUnits = (data.allowedUnits || [session.unit])
         .map(u => normalizePlacement(u))
@@ -707,6 +816,11 @@
       document.getElementById('f_tgl').value = state.config.tanggalTerbit || '01 Desember 2026';
       document.getElementById('f_akhir').value = state.config.periodeSelesai || '31 DESEMBER 2026';
       document.getElementById('f_dasarKuasa').value = state.config.dasarSuratKuasa || DEFAULT_DASAR_KUASA;
+
+      document.getElementById('b_urut').value = state.config.nomorSuratUrut || DEFAULT_NOMOR_URUT;
+      document.getElementById('b_prefix').value = state.config.nomorSuratPrefix || DEFAULT_NOMOR_PREFIX;
+      document.getElementById('b_tahun').value = state.config.nomorSuratTahun || DEFAULT_NOMOR_TAHUN;
+      updateBatchPreviewText();
 
       applySignControls(getSignPos());
       renderList();
