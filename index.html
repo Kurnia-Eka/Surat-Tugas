@@ -189,7 +189,7 @@
       width: 148mm;
       height: 210mm;
       background: #fff;
-      padding: 10mm 11mm 16mm;
+      padding: 10mm 11mm 17.5mm;
       border: 1px solid #cbd5e1;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       position: relative;
@@ -330,9 +330,9 @@
       background: rgba(255, 255, 255, 0.9);
     }
     .qr-box {
-      width: 12mm;
-      height: 12mm;
-      flex: 0 0 12mm;
+      width: 13.5mm;
+      height: 13.5mm;
+      flex: 0 0 13.5mm;
       border: 1px solid #cbd5e1;
       padding: 0.8mm;
       background: #fff;
@@ -354,7 +354,7 @@
         box-shadow: none;
         width: 148mm;
         height: 210mm;
-        padding: 9mm 10mm 16mm;
+        padding: 9mm 10mm 17.5mm;
         margin: 0;
       }
     }
@@ -628,6 +628,18 @@
       const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 6);
       const nik = String(row.noInduk || '0000').replace(/\D/g, '').slice(-6) || '000000';
       return `STG-${nik}-${hex}`;
+    }
+
+    function buildVerifyUrl(code, unit, periodeSelesai, row) {
+      const params = new URLSearchParams({
+        action: 'verify',
+        id: code,
+        unit: unit,
+        nik: String(row.noInduk || ''),
+        no: String(row.nomorSurat || ''),
+        exp: String(periodeSelesai || '')
+      });
+      return `${API_URL}?${params.toString()}`;
     }
 
     function drawMiniQr(canvas, text) {
@@ -1051,7 +1063,8 @@
         const code = buildVerifyCode({ ...r, penempatan: unit }, periodeSelesai);
         const wmText = `${namaPerusahaan} • P2TL • ${unit.toUpperCase()}`;
         const qrId = `qr_${i}`;
-        qrPayloadList.push({ id: qrId, text: `${code}|${unit}|${periodeSelesai}` });
+        const verifyUrl = buildVerifyUrl(code, unit, periodeSelesai, r);
+        qrPayloadList.push({ id: qrId, text: verifyUrl });
 
         return `
           <section class="a5-page ${showMedia ? '' : 'hidden-media'} ${showWatermark ? '' : 'no-watermark'}">
